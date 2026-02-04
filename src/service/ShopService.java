@@ -1,26 +1,16 @@
 package service;
 
-import repository.ProductRepository;
-import entity.Product;
+import repository.*;
 import java.util.*;
 
 public class ShopService {
-    private final ProductRepository repo = new ProductRepository();
+    private ProductRepository productRepo=new ProductRepository();
+    private CategoryRepository categoryRepo=new CategoryRepository();
 
-    public void buyProduct(int productId, int quantity) {
-        List<Product> products = repo.findAll();
-
-        for (Product p : products) {
-            if (p.getId() == productId) {
-                if (p.getQuantity() >= quantity) {
-                    repo.decreaseQuantity(productId, quantity);
-                    System.out.println("Purchase successful!");
-                } else {
-                    System.out.println("Not enough products in stock.");
-                }
-                return;
-            }
-        }
-        System.out.println("Product not found.");
-    }
+    public void addProduct(String n,double p,int q,int c){ productRepo.addProduct(n,p,q,c); }
+    public void deleteProduct(int id){ productRepo.deleteProduct(id); }
+    public List products(){ return productRepo.findAllWithCategory(); }
+    public List categories(){ return categoryRepo.findAll(); }
+    public List productsByCategory(int c){ return productRepo.findByCategory(c); }
+    public void buy(int id,int q){ productRepo.buyProduct(id,q); }
 }

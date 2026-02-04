@@ -5,42 +5,78 @@ import service.Db;
 import java.sql.*;
 import java.util.*;
 
-
 public class ProductRepository {
 
-    public List<Product> findAll() {
-        List<Product> products = new ArrayList<>();
-        String sql = "SELECT * FROM products";
+    public void addProduct(String name,double price,int qty,int catId) {
+        if(price<=0 || qty<=0){ System.out.println("Invalid data"); return; }
 
-        try (Connection c = Db.getConnection();
-             Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+        try {
+            PreparedStatement ps = Db.getConnection().prepareStatement(
+                    "INSERT INTO products(name,price,quantity,category_id) VALUES (?,?,?,?)");
+            ps.setString(1,name);
+            ps.setDouble(2,price);
+            ps.setInt(3,qty);
+            ps.setInt(4,catId);
+            ps.executeUpdate();
+        } catch(Exception e){ e.printStackTrace(); }
+    }
 
-            while (rs.next()) {
-                products.add(new Product(
+    public void deleteProduct(int id){
+        try {
+            PreparedStatement ps = Db.getConnection()
+                    .prepareStatement("DELETE FROM products WHERE id=?");
+            ps.setInt(1,id);
+            ps.executeUpdate();
+        } catch(Exception e){ e.printStackTrace(); }
+    }
+
+    public List<Product> findAllWithCategory(){
+        List<Product> list=new ArrayList<>();
+        try{
+            ResultSet rs=Db.getConnection().createStatement().executeQuery(
+                    "SELECT p.id,p.name,p.price,p.quantity,c.name AS category " +
+                            "FROM products p JOIN categories c ON p.category_id=c.id");
+
+            while(rs.next())
+                list.add(new Product(
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getDouble("price"),
                         rs.getInt("quantity"),
-                        rs.getInt("category_id")
-                ));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return products;
+                        rs.getString("category")));
+        }catch(Exception e){e.printStackTrace();}
+        return list;
     }
 
-    public void decreaseQuantity(int productId, int amount) {
-        String sql = "UPDATE products SET quantity = quantity - ? WHERE id = ?";
+    public List<Product> findByCategory(int catId){
+        List<Product> list=new ArrayList<>();
+        try{
+            PreparedStatement ps=Db.getConnection().prepareStatement(
+                    "SELECT p.id,p.name,p.price,p.quantity,c.name AS category " +
+                            "FROM products p JOIN categories c ON p.category_id=c.id WHERE c.id=?");
+            ps.setInt(1,catId);
+            ResultSet rs=ps.executeQuery();
 
-        try (Connection c = Db.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, amount);
-            ps.setInt(2, productId);
-            ps.executeUpdate();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+            while(rs.next())
+                list.add(new Product(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getDouble("price"),
+                        rs.getInt("quantity"),
+                        rs.getString("category")));
+        }catch(Exception e){e.printStackTrace();}
+        return list;
+    }
+
+    public void buyProduct(int id,int qty){
+        try{
+            PreparedStatement ps=Db.getConnection().prepareStatement(
+                    "UPDATE products SET quantity = quantity - ? WHERE id=? AND quantity >= ?");
+            ps.setInt(1,qty);
+            ps.setInt(2,id);
+            ps.setInt(3,qty);
+            int rows=ps.executeUpdate();
+            System.out.println(rows>0?"Purchase successful":"Not enough stock");
+        }catch(Exception e){e.printStackTrace();}
     }
 }

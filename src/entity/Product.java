@@ -5,33 +5,19 @@ public class Product {
     private String name;
     private double price;
     private int quantity;
-    private int categoryId;
+    private String categoryName;
 
-    public Product(int id, String name, double price, int quantity, int categoryId) {
+    public Product(int id, String name, double price, int quantity, String categoryName) {
         this.id = id;
         this.name = name;
         this.price = price;
         this.quantity = quantity;
-        this.categoryId = categoryId;
+        this.categoryName = categoryName;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
 
-    public String getName() {
-        return name;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public int getCategoryId() {
-        return categoryId;
+    public String toString() {
+        return id + " | " + name + " | " + price + " | Quantity: " + quantity + " | Category: " + categoryName;
     }
 }
