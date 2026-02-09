@@ -1,53 +1,100 @@
 package service;
 
-import java.util.*;
+import entity.User;
+import java.util.Scanner;
 
 public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+    static ShopService shop = new ShopService();
+    static Authorization auth = new Authorization();
+
     public static void main(String[] args) {
 
-        Scanner sc=new Scanner(System.in);
-        ShopService shop=new ShopService();
+        System.out.println("=== LOGIN ===");
+        System.out.print("Name: ");
+        String name = sc.nextLine();
 
-        System.out.println("1.Admin  2.User");
-        int role=sc.nextInt();
+        System.out.print("Password: ");
+        String pass = sc.nextLine();
 
-        if(role==1){
-            while(true){
-                System.out.println("\n1.Add product\n2.View all products\n3.Delete product\n4.Exit");
-                int ch=sc.nextInt();
+        User user = auth.login(name, pass);
 
-                if(ch==1){
-                    System.out.print("Name: "); String n=sc.next();
-                    System.out.print("Price: "); double p=sc.nextDouble();
-                    System.out.print("Quantity: "); int q=sc.nextInt();
-                    System.out.print("Category ID: "); int c=sc.nextInt();
-                    shop.addProduct(n,p,q,c);
-                }
-                if(ch==2) shop.products().forEach(System.out::println);
-                if(ch==3){ System.out.print("ID: "); shop.deleteProduct(sc.nextInt()); }
-                if(ch==4) break;
-            }
+        if (user == null) {
+            System.out.println("Wrong login or password");
+            return;
         }
 
-        if(role==2){
-            while(true){
-                System.out.println("\n1.View categories\n2.Exit");
-                int ch=sc.nextInt();
+        System.out.println("Welcome, " + user.getRole());
 
-                if(ch==1){
-                    shop.categories().forEach(System.out::println);
-                    System.out.print("Choose category: ");
-                    int c=sc.nextInt();
-                    shop.productsByCategory(c).forEach(System.out::println);
+        if (user.getRole().equals("ADMIN")) {
+            adminMenu();
+        } else {
+            userMenu(user.getId());
+        }
+    }
 
-                    System.out.print("Buy product id: ");
-                    int id=sc.nextInt();
-                    System.out.print("Quantity: ");
-                    int q=sc.nextInt();
-                    shop.buy(id,q);
-                }
-                if(ch==2) break;
+    static void adminMenu() {
+        while (true) {
+            System.out.println("""
+            \nADMIN MENU
+            1. Add product
+            2. Delete product
+            3. View products
+            4. Exit
+            """);
+
+            int c = sc.nextInt();
+
+            if (c == 1) {
+                System.out.print("Name: ");
+                sc.nextLine();
+                String n = sc.nextLine();
+                System.out.print("Price: ");
+                double p = sc.nextDouble();
+                System.out.print("Quantity: ");
+                int q = sc.nextInt();
+                System.out.print("Category ID: ");
+                int cat = sc.nextInt();
+                shop.addProduct(n, p, q, cat);
             }
+
+            if (c == 2) {
+                System.out.print("Product ID: ");
+                shop.deleteProduct(sc.nextInt());
+            }
+
+            if (c == 3) {
+                shop.products().forEach(System.out::println);
+            }
+
+            if (c == 4) return;
+        }
+    }
+
+    static void userMenu(int userId) {
+        while (true) {
+            System.out.println("""
+            \nUSER MENU
+            1. View categories
+            2. Exit
+            """);
+
+            int c = sc.nextInt();
+
+            if (c == 1) {
+                shop.categories().forEach(System.out::println);
+                System.out.print("Category ID: ");
+                int cat = sc.nextInt();
+                shop.productsByCategory(cat).forEach(System.out::println);
+                System.out.print("Product ID: ");
+                int id = sc.nextInt();
+                System.out.print("Quantity: ");
+                int q = sc.nextInt();
+                shop.buy(id, q);
+            }
+
+            if (c == 2) return;
         }
     }
 }
